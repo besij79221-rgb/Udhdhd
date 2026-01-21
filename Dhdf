@@ -1,0 +1,70 @@
+repeat task.wait() until game:IsLoaded()
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local VIM = game:GetService("VirtualInputManager")
+local LP = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+
+local Enabled = false
+
+-- GUI
+local gui = Instance.new("ScreenGui", LP.PlayerGui)
+gui.Name = "GunFarmGui"
+
+local btn = Instance.new("TextButton", gui)
+btn.Size = UDim2.new(0,140,0,45)
+btn.Position = UDim2.new(0,20,0,250)
+btn.Text = "GUN FARM : OFF"
+btn.BackgroundColor3 = Color3.fromRGB(180,0,0)
+btn.TextColor3 = Color3.new(1,1,1)
+btn.TextScaled = true
+btn.Draggable = true
+btn.Active = true
+
+btn.MouseButton1Click:Connect(function()
+    Enabled = not Enabled
+    if Enabled then
+        btn.Text = "GUN FARM : ON"
+        btn.BackgroundColor3 = Color3.fromRGB(0,170,0)
+    else
+        btn.Text = "GUN FARM : OFF"
+        btn.BackgroundColor3 = Color3.fromRGB(180,0,0)
+    end
+end)
+
+-- Get Nearest NPC
+local function GetNPC()
+    local dist = math.huge
+    local target = nil
+    for _,v in pairs(workspace.Enemies:GetChildren()) do
+        if v:FindFirstChild("HumanoidRootPart") and v:FindFirstChild("Humanoid") then
+            if v.Humanoid.Health > 0 then
+                local d = (v.HumanoidRootPart.Position - LP.Character.HumanoidRootPart.Position).Magnitude
+                if d < dist and d < 600 then
+                    dist = d
+                    target = v
+                end
+            end
+        end
+    end
+    return target
+end
+
+-- MAIN LOOP
+RunService.RenderStepped:Connect(function()
+    if not Enabled then return end
+    if not LP.Character or not LP.Character:FindFirstChild("HumanoidRootPart") then return end
+
+    local npc = GetNPC()
+    if npc and npc:FindFirstChild("Head") then
+        -- Face Target
+        Camera.CFrame = CFrame.new(Camera.CFrame.Position, npc.Head.Position)
+
+        -- Shoot Spam
+        for i = 1, 50 do
+            VIM:SendMouseButtonEvent(0,0,0,true,game,0)
+            VIM:SendMouseButtonEvent(0,0,0,false,game,0)
+        end
+    end
+end)
